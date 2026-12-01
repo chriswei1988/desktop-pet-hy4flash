@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bumped project version to V1.01.
 - Updated PRD and project documentation to V1.01.
 
+### Fixed
+- Gateway refresh script now auto-detects the current gateway port from `CODEBUDDY_SERVICE_PROXY_URL`, so a WorkBuddy restart no longer leaves the pet pointing at a stale port and stuck in "running" state.
+- Long task text in the current-task card is now height-capped with internal scrolling instead of overflowing the panel.
+
 ### Security
 - Removed hard-coded local absolute paths from the task-dispatch prompt; now uses a relative "current working directory" description.
 - Release package excludes all runtime personal data (`daily-tasks.json`, `workbuddy-task-queue.jsonl`, `wb-gateway.json`); these are generated locally at runtime and git-ignored.

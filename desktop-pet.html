@@ -329,9 +329,16 @@
     border-radius: 12px;
     background: linear-gradient(135deg, var(--accent-soft), rgba(138,217,238,.16));
     border: 1px solid rgba(123,111,224,.18);
+    flex: 0 1 auto; min-height: 0;
   }
   .task-current-label { font-size: 10.5px; color: var(--accent-deep); font-weight: 600; }
-  .task-current-text { font-size: 13px; color: var(--text); margin: 4px 0 7px; line-height: 1.4; word-break: break-all; }
+  .task-current-text {
+    font-size: 13px; color: var(--text); margin: 4px 0 7px; line-height: 1.4;
+    word-break: break-word; overflow-wrap: anywhere;
+    max-height: 168px; overflow-y: auto; padding-right: 2px;
+  }
+  .task-current-text::-webkit-scrollbar { width: 5px; }
+  .task-current-text::-webkit-scrollbar-thumb { background: rgba(140,135,180,.3); border-radius: 4px; }
   .task-done-btn {
     border: 0; border-radius: 9px; padding: 6px 11px;
     background: var(--accent-deep); color: #fff;

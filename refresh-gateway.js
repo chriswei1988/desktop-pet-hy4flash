@@ -14,9 +14,14 @@ const path = require('path');
 const OUT = path.join(__dirname, 'wb-gateway.json');
 
 // 优先使用当前进程环境里的网关配置（在 WorkBuddy 会话内运行时可用）
+// 兼容三种来源：显式 HOST/PORT、服务代理地址、以及旧端口兜底。
 let endpoint = '';
 if (process.env.CODEBUDDY_GATEWAY_HOST && process.env.CODEBUDDY_GATEWAY_PORT) {
   endpoint = 'http://' + process.env.CODEBUDDY_GATEWAY_HOST + ':' + process.env.CODEBUDDY_GATEWAY_PORT;
+} else if (process.env.CODEBUDDY_SERVICE_PROXY_URL) {
+  // WorkBuddy 会话通常已在 SERVICE_PROXY_URL 暴露当前网关 host:port
+  const raw = String(process.env.CODEBUDDY_SERVICE_PROXY_URL).trim().replace(/\/$/, '');
+  endpoint = /^https?:\/\//i.test(raw) ? raw : 'http://' + raw;
 }
 const cfg = {
   endpoint: endpoint || 'http://127.0.0.1:3937',
