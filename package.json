@@ -1,0 +1,24 @@
+{
+  "name": "cat-ear-desktop-pet",
+  "version": "1.0.0",
+  "description": "A lightweight, transparent, always-on-top cat-ear desktop pet for Windows.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [
+    "desktop-pet",
+    "electron",
+    "cat-girl",
+    "windows"
+  ],
+  "author": "ZY1988",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0"
+  }
+}

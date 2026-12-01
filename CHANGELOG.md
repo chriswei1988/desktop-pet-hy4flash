@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-12-01
+
+### Added
+
+- Transparent, borderless, always-on-top desktop pet window anchored to the bottom-right corner.
+- Original cat-ear maid artwork with five actions: idle, wave, happy, shy, and sleep.
+- Click, double-click, drag, right-click menu, and quick-action panel interactions.
+- Mood value and current state display with visual feedback.
+- Randomized speech bubbles and particle effects for different actions.
+- Toggleable sound effects generated with the Web Audio API.
+- Size slider (160–380) and distraction-free desktop mode.
+- System tray integration with show/hide, always-on-top, reset position, and quit.
+- Silent startup script and Windows autostart management script.
+- Single-instance lock and clean environment launcher.
+- Project documentation: README, PROJECT_V1.0.md, and PRD_V1.0.md.
+
+### Removed
+
+- Account login, cloud model selection, and online chat features from earlier prototypes.
+- All account credentials, cloud endpoints, session cookies, and machine-specific paths.
+
+### Security
+
+- Confirmed no network requests, no account data, and no stored login cookies.

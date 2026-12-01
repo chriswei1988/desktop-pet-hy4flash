@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="author" content="ZY1988" />
+<title>猫耳桌宠 · ZY1988</title>
+<style>
+  :root {
+    --accent: #a9a4f5;
+    --accent-deep: #7b6fe0;
+    --accent-soft: #eceafb;
+    --cream: #f6f8ff;
+    --cyan: #8ad9ee;
+    --cyan-deep: #5cb8d8;
+    --text: #3b3a55;
+    --muted: #8a86a3;
+    --shadow: rgba(95, 90, 140, 0.18);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    color: var(--text);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ---------- 模拟桌面背景 ---------- */
+  .wallpaper {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 15% 20%, rgba(255,255,255,.85), transparent 70%),
+      radial-gradient(ellipse 50% 45% at 85% 15%, rgba(214,206,250,.75), transparent 70%),
+      radial-gradient(ellipse 70% 60% at 70% 95%, rgba(190,235,240,.7), transparent 70%),
+      linear-gradient(135deg, #e9ecfd 0%, #f4f1fc 45%, #e4f4f9 100%);
+    transition: opacity .5s ease;
+  }
+  .wallpaper::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 12% 78%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+      radial-gradient(circle at 22% 84%, rgba(255,255,255,.8) 0 3px, transparent 4px),
+      radial-gradient(circle at 78% 68%, rgba(255,255,255,.85) 0 2px, transparent 3px),
+      radial-gradient(circle at 88% 76%, rgba(255,255,255,.7) 0 4px, transparent 5px),
+      radial-gradient(circle at 45% 30%, rgba(255,255,255,.6) 0 2px, transparent 3px);
+    pointer-events: none;
+  }
+  body.desktop-mode .wallpaper { opacity: 0; pointer-events: none; }
+
+  .desktop-icons {
+    position: absolute; top: 26px; left: 26px;
+    display: flex; flex-direction: column; gap: 22px;
+    transition: opacity .4s;
+  }
+  body.desktop-mode .desktop-icons { opacity: 0; }
+  .dicon {
+    width: 76px; text-align: center;
+    font-size: 12px; color: #5f5c7d;
+    text-shadow: 0 1px 2px #fff;
+  }
+  .dicon .glyph {
+    width: 46px; height: 46px; margin: 0 auto 5px;
+    border-radius: 12px;
+    display: grid; place-items: center;
+    font-size: 22px;
+    background: rgba(255,255,255,.75);
+    border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 6px 16px rgba(105,100,150,.14);
+    backdrop-filter: blur(6px);
+  }
+
+  .taskbar {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 52px;
+    background: rgba(255,255,255,.62);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(255,255,255,.85);
+    display: flex; align-items: center; gap: 14px;
+    padding: 0 20px;
+    box-shadow: 0 -4px 20px rgba(140,100,120,.08);
+    transition: opacity .4s, transform .4s;
+  }
+  body.desktop-mode .taskbar { opacity: 0; transform: translateY(60px); pointer-events: none; }
+  .taskbar .start {
+    font-size: 20px; width: 34px; height: 34px;
+    display: grid; place-items: center;
+    border-radius: 10px; background: rgba(255,255,255,.8);
+  }
+  .taskbar .clock { margin-left: auto; font-size: 13px; color: #716d8c; font-variant-numeric: tabular-nums; }
+  .taskbar .tray-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-deep); box-shadow: 0 0 10px var(--accent-deep); }
+
+  /* ---------- 桌宠本体 ---------- */
+  #pet {
+    position: fixed; left: 0; top: 0;
+    width: 260px; height: 390px;
+    cursor: grab;
+    touch-action: none;
+    z-index: 50;
+    will-change: transform;
+  }
+  #pet.dragging { cursor: grabbing; z-index: 100; }
+
+  .sprite-wrap {
+    position: absolute; inset: 0;
+    transform-origin: 50% 92%;
+    animation: breathe 3.4s ease-in-out infinite, bob 4.2s ease-in-out infinite;
+  }
+  .sprite-wrap img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 10px 12px rgba(100,95,150,.18));
+    pointer-events: none;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1, 1); }
+    50%      { transform: scale(1.015, .985); }
+  }
+  @keyframes bob {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 -7px; }
+  }
+
+  /* 眨眼：整体轻微压缩 + 高光闪 */
+  #pet.blink .sprite-wrap { animation: blinkSquint .16s ease-in-out, breathe 3.4s ease-in-out infinite, bob 4.2s ease-in-out infinite; }
+  @keyframes blinkSquint {
+    0%   { scale: 1 1; }
+    45%  { scale: 1.035 .93; }
+    100% { scale: 1 1; }
+  }
+  .eye-shine {
+    position: absolute; top: 30%; left: 27%; width: 46%; height: 9%;
+    pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse, rgba(255,255,255,.95), transparent 70%);
+    filter: blur(3px);
+  }
+  #pet.shine .eye-shine { animation: shine .7s ease-out; }
+  @keyframes shine {
+    0% { opacity: 0; transform: translateX(-10px) scale(.6); }
+    30% { opacity: .9; }
+    100% { opacity: 0; transform: translateX(60px) scale(1.2); }
+  }
+
+  #pet.walking .sprite-wrap { animation: walkBob .42s ease-in-out infinite; }
+  @keyframes walkBob {
+    0%, 100% { translate: 0 0; rotate: -3deg; }
+    50%      { translate: 0 -10px; rotate: 3deg; }
+  }
+  #pet.happy .sprite-wrap { animation: happyJump .55s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes happyJump {
+    0% { translate: 0 0; scale: 1 1; }
+    35% { translate: 0 -34px; scale: .94 1.06; }
+    70% { translate: 0 -6px; scale: 1.03 .97; }
+    100% { translate: 0 0; scale: 1 1; }
+  }
+  #pet.spin .sprite-wrap { animation: spinJoy .8s ease-in-out; }
+  @keyframes spinJoy {
+    0% { rotate: 0deg; scale: 1; }
+    50% { rotate: 8deg; scale: 1.06; }
+    100% { rotate: 0deg; scale: 1; }
+  }
+  #pet.sleepy .sprite-wrap { animation: sleepySway 3s ease-in-out infinite; filter: saturate(.8) brightness(.94); }
+  @keyframes sleepySway {
+    0%, 100% { rotate: -4deg; translate: 0 4px; }
+    50% { rotate: 4deg; translate: 0 6px; }
+  }
+
+  .pet-shadow {
+    position: absolute; left: 50%; bottom: 8px;
+    width: 110px; height: 16px; margin-left: -55px;
+    background: radial-gradient(ellipse, rgba(95,90,140,.22), transparent 70%);
+    border-radius: 50%;
+    animation: shadowPulse 4.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes shadowPulse {
+    0%,100% { transform: scale(1); opacity: .8; }
+    50% { transform: scale(.88); opacity: .55; }
+  }
+
+  /* ---------- 对话气泡 ---------- */
+  .bubble {
+    position: absolute; left: 50%; top: -14px;
+    transform: translate(-50%, -6px) scale(.9);
+    background: rgba(255,255,255,.95);
+    border: 1.5px solid #fff;
+    box-shadow: 0 10px 28px rgba(150,100,125,.18);
+    border-radius: 16px;
+    padding: 10px 16px;
+    font-size: 14px; line-height: 1.5;
+    white-space: nowrap;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s cubic-bezier(.2,1.4,.5,1);
+    backdrop-filter: blur(8px);
+    max-width: 320px;
+  }
+  .bubble::after {
+    content: ""; position: absolute; bottom: -8px; left: 50%; margin-left: -7px;
+    width: 14px; height: 14px; background: #fff;
+    transform: rotate(45deg);
+    border-right: 1.5px solid #fff; border-bottom: 1.5px solid #fff;
+  }
+  .bubble.show { opacity: 1; transform: translate(-50%, -10px) scale(1); }
+
+  /* ---------- 漂浮粒子层 ---------- */
+  .fx-layer { position: absolute; inset: -40px; pointer-events: none; overflow: visible; }
+  .fx {
+    position: absolute; font-size: 20px;
+    animation: fxFloat var(--dur, 1.6s) ease-out forwards;
+    opacity: 0;
+    filter: drop-shadow(0 2px 4px rgba(100,95,145,.2));
+  }
+  @keyframes fxFloat {
+    0%   { opacity: 0; transform: translate(0, 10px) scale(.5) rotate(0deg); }
+    25%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, -70px)) scale(1.15) rotate(var(--rot, 25deg)); }
+  }
+
+  /* ---------- 右键菜单 ---------- */
+  .context-menu {
+    position: fixed; z-index: 200;
+    min-width: 158px;
+    background: rgba(255,255,255,.96);
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 14px;
+    box-shadow: 0 14px 40px rgba(95,90,135,.2);
+    padding: 7px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    backdrop-filter: blur(14px);
+    opacity: 0; transform: scale(.94); pointer-events: none;
+    transition: opacity .16s, transform .16s;
+  }
+  .context-menu.show { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .ctx-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 9px;
+    font-size: 13.5px; cursor: pointer;
+    transition: background .15s;
+  }
+  .ctx-item:hover { background: var(--accent-soft); }
+  .ctx-item .ico { font-size: 16px; width: 20px; text-align: center; }
+  .ctx-sep { height: 1px; background: rgba(105,100,150,.12); margin: 6px 4px; }
+
+  /* ---------- 底部控制台 ---------- */
+  .dock {
+    position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+    z-index: 150;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.8);
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 18px;
+    padding: 8px 12px;
+    box-shadow: 0 12px 34px rgba(100,95,140,.16);
+    backdrop-filter: blur(16px);
+    transition: opacity .35s, transform .35s;
+  }
+  body.desktop-mode .dock { opacity: 0; transform: translate(-50%, 20px); pointer-events: none; }
+  .dock button {
+    border: none; background: transparent;
+    padding: 7px 11px; border-radius: 11px;
+    font-size: 13px; color: var(--text); cursor: pointer;
+    transition: background .15s, transform .15s;
+    font-family: inherit;
+  }
+  .dock button:hover { background: var(--accent-soft); transform: translateY(-1px); }
+  .dock button.active { background: var(--accent); color: #fff; }
+  .dock .divider { width: 1px; height: 20px; background: rgba(105,100,150,.16); margin: 0 4px; }
+  .dock label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 7px; padding: 0 4px; }
+  .dock input[type=range] { width: 88px; accent-color: var(--accent-deep); cursor: pointer; }
+
+  /* ---------- 左上角状态卡 ---------- */
+  .status-card {
+    position: fixed; top: 24px; right: 26px; z-index: 140;
+    background: rgba(255,255,255,.78);
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 16px;
+    padding: 13px 16px;
+    box-shadow: 0 12px 30px rgba(100,95,140,.12);
+    backdrop-filter: blur(14px);
+    min-width: 186px;
+    transition: opacity .35s, transform .35s;
+  }
+  body.desktop-mode .status-card { opacity: 0; transform: translateY(-12px); pointer-events: none; }
+  .status-card .name {
+    font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .status-card .name .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #6fd39a; box-shadow: 0 0 8px #6fd39a;
+  }
+  .status-card .row { font-size: 12px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; }
+  .status-card .row b { color: var(--text); font-weight: 600; }
+  .mood-bar {
+    height: 6px; border-radius: 4px; margin-top: 10px;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    background-size: var(--mood, 70%) 100%;
+    background-repeat: no-repeat;
+    border-radius: 4px;
+    background-color: rgba(105,100,150,.12);
+    transition: background-size .5s;
+  }
+
+  /* ---------- 桌面模式提示 ---------- */
+  .desktop-hint {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    z-index: 300;
+    background: rgba(45,35,42,.82); color: #fff;
+    padding: 20px 26px; border-radius: 16px;
+    font-size: 14px; line-height: 1.7; text-align: center;
+    max-width: 430px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    opacity: 0; pointer-events: none; transition: opacity .4s;
+  }
+  .desktop-hint.show { opacity: 1; }
+  .desktop-hint b { color: var(--accent); }
+
+  /* 右下角小水印 */
+  .corner-note {
+    position: fixed; right: 26px; bottom: 66px; z-index: 140;
+    font-size: 11px; color: rgba(90,88,120,.45);
+    transition: opacity .35s;
+  }
+  body.desktop-mode .corner-note { opacity: 0; }
+
+  /* ---------- 原生桌宠模式（Electron 透明窗口） ---------- */
+  html.native-mode, body.native-mode { background: transparent !important; }
+  body.native-mode .wallpaper,
+  body.native-mode .desktop-icons,
+  body.native-mode .taskbar,
+  body.native-mode .status-card,
+  body.native-mode .corner-note,
+  body.native-mode .dock,
+  body.native-mode .desktop-hint { display: none !important; }
+  body.native-mode #pet {
+    left: 0 !important; top: 0 !important;
+    width: 100vw !important; height: 100vh !important;
+    transform: none !important;
+  }
+  /* 原生窗口 550px，立绘垂直居中偏下：顶部约 75px / 底部约 55px 留白，跳跃峰值不裁切 */
+  body.native-mode .sprite-wrap { top: 20px; height: calc(100% - 20px); }
+  body.native-mode .eye-shine { top: calc(30% + 20px); }
+  /* 原生窗口仅 280px 宽：气泡必须换行并收进窗口内，否则长台词被左右/顶部裁切 */
+  body.native-mode .bubble {
+    top: 6px;
+    max-width: 244px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.45;
+    transform: translate(-50%, 0) scale(.9);
+    box-sizing: border-box;
+  }
+  body.native-mode .bubble.show { transform: translate(-50%, 0) scale(1); }
+  body.native-mode .pet-shadow { bottom: 4px; }
+  .native-only { display: none; }
+  body.native-mode .native-only { display: flex; }
+</style>
+</head>
+<body>
+
+<div class="wallpaper"></div>
+
+<div class="desktop-icons">
+  <div class="dicon"><div class="glyph">💬</div>WorkBuddy</div>
+  <div class="dicon"><div class="glyph">📁</div>我的文件</div>
+  <div class="dicon"><div class="glyph">🎀</div>桌宠资料</div>
+</div>
+
+<div class="taskbar">
+  <div class="start">✿</div>
+  <div class="tray-dot"></div>
+  <div style="font-size:13px;color:#817d9a">WorkBuddy AI 陪伴模式</div>
+  <div class="clock" id="clock">--:--</div>
+</div>
+
+<div class="status-card">
+  <div class="name"><span class="dot"></span> 小Bud · 猫耳助手</div>
+  <div class="row"><span>当前状态</span><b id="stateText">待机中</b></div>
+  <div class="row"><span>心情值</span><b id="moodText">72%</b></div>
+  <div class="mood-bar" id="moodBar"></div>
+</div>
+
+<div class="corner-note">拖我、点我、右键我 · 试试看 ✨</div>
+
+<div class="dock" id="dock">
+  <button id="btnPet">摸摸头</button>
+  <button id="btnFeed">投喂</button>
+  <button id="btnWalk">散步</button>
+  <button id="btnSleep">休息</button>
+  <div class="divider"></div>
+  <label>大小 <input type="range" id="sizeRange" min="160" max="380" value="260" /></label>
+  <div class="divider"></div>
+  <button id="btnDesktop">桌面模式</button>
+  <button id="btnSound">🔊</button>
+</div>
+
+<div class="context-menu" id="ctxMenu">
+  <div class="ctx-item" data-act="wave"><span class="ico">👋</span>挥手打招呼</div>
+  <div class="ctx-item" data-act="pet"><span class="ico">🫶</span>摸摸头</div>
+  <div class="ctx-item" data-act="feed"><span class="ico">🍪</span>投喂饼干</div>
+  <div class="ctx-item" data-act="walk"><span class="ico">🚶</span>去散步</div>
+  <div class="ctx-item" data-act="sleep"><span class="ico">💤</span>休息一下</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="dance"><span class="ico">🎉</span>转圈圈</div>
+  <div class="ctx-item" data-act="reset"><span class="ico">📍</span>回到原位</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="hide"><span class="ico">👻</span>暂时隐藏</div>
+  <div class="ctx-item native-only" data-act="toTray"><span class="ico">📥</span>收进托盘</div>
+  <div class="ctx-item native-only" data-act="quit"><span class="ico">❌</span>退出桌宠</div>
+</div>
+
+<div class="desktop-hint" id="desktopHint">
+  已切换为 <b>桌面模式</b><br />
+  背景已透明、面板已隐藏。用浏览器「置顶窗口」功能<br />
+  即可让她真正趴在你的桌面上～<br />
+  <span style="font-size:12px;opacity:.7">再次点击右下角悬浮图标可退出</span>
+</div>
+
+<div id="pet" aria-label="WorkBuddy 猫耳桌宠">
+  <div class="sprite-wrap">
+    <img src="assets/pet-idle.png" alt="小Bud" />
+    <div class="eye-shine"></div>
+  </div>
+  <div class="pet-shadow"></div>
+  <div class="bubble" id="bubble"></div>
+  <div class="fx-layer" id="fxLayer"></div>
+</div>
+
+<script>
+(function () {
+  const IS_NATIVE = !!(window.petAPI && window.petAPI.isNative);
+  if (IS_NATIVE) {
+    document.documentElement.classList.add('native-mode');
+    document.body.classList.add('native-mode');
+  }
+
+  const pet = document.getElementById('pet');
+  const bubble = document.getElementById('bubble');
+  const fxLayer = document.getElementById('fxLayer');
+  const ctxMenu = document.getElementById('ctxMenu');
+  const stateText = document.getElementById('stateText');
+  const moodText = document.getElementById('moodText');
+  const moodBar = document.getElementById('moodBar');
+  const sizeRange = document.getElementById('sizeRange');
+  const clock = document.getElementById('clock');
+  const spriteImg = pet.querySelector('.sprite-wrap img');
+
+  // ---------- 动作图集 ----------
+  const SPRITES = {
+    idle:  'assets/pet-idle.png',
+    wave:  'assets/pet-wave.png',
+    happy: 'assets/pet-happy.png',
+    shy:   'assets/pet-shy.png',
+    sleep: 'assets/pet-sleep.png'
+  };
+  const preload = {};
+  Object.keys(SPRITES).forEach(k => {
+    const im = new Image();
+    im.src = SPRITES[k];
+    preload[k] = im;
+  });
+
+  // 切换动作；hold>0 时临时保持该动作，到时自动回到 idle（sleep 除外）
+  let actionTimer = null;
+  function setAction(name, hold = 0) {
+    if (!SPRITES[name]) return;
+    clearTimeout(actionTimer);
+    spriteImg.src = SPRITES[name];
+    if (hold > 0 && name !== 'sleep') {
+      actionTimer = setTimeout(() => {
+        if (!sleeping && !walking) spriteImg.src = SPRITES.idle;
+      }, hold);
+    }
+  }
+
+  // ---------- 状态 ----------
+  let mood = 72;
+  let state = '待机中';
+  let soundOn = true;
+  let walking = false;
+  let sleeping = false;
+  let hidden = false;
+  let walkTimer = null;
+  let bubbleTimer = null;
+  let blinkTimer = null;
+
+  // 位置（以左上角为基准）
+  let pos = { x: window.innerWidth * 0.5 - 130, y: window.innerHeight - 440 };
+  let drag = null;
+  let vy = 0;
+  let fallRAF = null;
+
+  // ---------- 台词库 ----------
+  const lines = {
+    click: [
+      '喵～我在呢！有什么吩咐？',
+      ' hi！今天也要元气满满哦 ✨',
+      '别戳啦，耳朵会痒的～',
+      '我在认真待机中（才没有发呆）',
+      '要来一杯咖啡吗？我请客 ☕',
+      '嗯？你叫我吗？😺',
+      '工作累了就休息一下嘛～',
+      '汪…啊不对，喵！🐱'
+    ],
+    pet: [
+      '好舒服呀～咕噜咕噜～',
+      '嘿嘿，被摸头了 ♪',
+      '再来一次嘛！',
+      '尾巴摇起来了～',
+      '你最好啦！💗'
+    ],
+    feed: [
+      '哇！是饼干！谢谢！🍪',
+      '好吃好吃～心情 up up！',
+      '呜姆…这个味道不错呢！',
+      '我要收进小口袋里～'
+    ],
+    walk: [
+      '出去溜达一圈～',
+      '散步时间到！',
+      '看看窗外有什么好玩的～'
+    ],
+    sleep: [
+      '困了…先眯一会儿 💤',
+      '晚安…梦里见…',
+      'zzz…别吵我…'
+    ],
+    dance: [
+      '看我转圈圈～ 🎉',
+      '耶！今天是好日子！',
+      '旋转，跳跃，我闭着眼～'
+    ],
+    greet: [
+      '你来啦！等你好久啦～',
+      '早上好呀！☀️',
+      '嗨～今天也一起加油吧！'
+    ]
+  };
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  // ---------- 音效（Web Audio 合成，无外部文件） ----------
+  let audioCtx = null;
+  function chirp(freq = 660, dur = .12, type = 'sine', vol = .07) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  // ---------- 显示控制 ----------
+  function applyPos() {
+    if (IS_NATIVE) return; // 原生模式由窗口自身定位
+    pet.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+  }
+  function applySize() {
+    if (IS_NATIVE) return; // 原生模式窗口尺寸固定
+    const w = +sizeRange.value;
+    pet.style.width = w + 'px';
+    pet.style.height = Math.round(w * 1.5) + 'px';
+  }
+  function updateStatus() {
+    stateText.textContent = state;
+    moodText.textContent = Math.round(mood) + '%';
+    moodBar.style.setProperty('--mood', Math.max(4, Math.min(100, mood)) + '%');
+  }
+  function changeMood(delta) {
+    mood = Math.max(0, Math.min(100, mood + delta));
+    updateStatus();
+  }
+
+  function say(text, ms = 2600) {
+    clearTimeout(bubbleTimer);
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
+  }
+
+  function fx(emoji, count = 5, spread = 36, dy = -80) {
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'fx';
+      el.textContent = emoji;
+      el.style.left = (35 + Math.random() * 30) + '%';
+      el.style.top = (18 + Math.random() * 30) + '%';
+      el.style.setProperty('--dx', (Math.random() * spread * 2 - spread) + 'px');
+      el.style.setProperty('--dy', (dy - Math.random() * 30) + 'px');
+      el.style.setProperty('--rot', (Math.random() * 80 - 40) + 'deg');
+      el.style.setProperty('--dur', (1.2 + Math.random() * .9) + 's');
+      el.style.fontSize = (16 + Math.random() * 12) + 'px';
+      fxLayer.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+  }
+
+  function anim(cls, ms = 700) {
+    pet.classList.remove(cls);
+    void pet.offsetWidth;
+    pet.classList.add(cls);
+    setTimeout(() => pet.classList.remove(cls), ms);
+  }
+
+  // ---------- 行为 ----------
+  function doPet() {
+    stopWalk();
+    if (sleeping) wake();
+    say(pick(lines.pet));
+    fx('💜', 6, 34, -95);
+    setAction('shy', 2200);
+    changeMood(8);
+    chirp(760, .14, 'sine', .07);
+    setTimeout(() => chirp(920, .1, 'sine', .05), 130);
+  }
+
+  function doFeed() {
+    stopWalk();
+    if (sleeping) wake();
+    say(pick(lines.feed));
+    fx('🍪', 4, 26, -55);
+    setTimeout(() => fx('✨', 5, 30, -80), 250);
+    setAction('happy', 1800);
+    changeMood(12);
+    chirp(520, .1, 'triangle', .06);
+    setTimeout(() => chirp(780, .12, 'sine', .06), 120);
+  }
+
+  function doWalk() {
+    if (walking) { stopWalk(); return; }
+    if (sleeping) wake();
+    walking = true;
+    state = '散步中';
+    updateStatus();
+    pet.classList.add('walking');
+    setAction('wave');
+    say(pick(lines.walk));
+    changeMood(4);
+    chirp(600, .1, 'sine', .05);
+    let dir = Math.random() > .5 ? 1 : -1;
+    walkTimer = setInterval(async () => {
+      if (IS_NATIVE) {
+        const st = await window.petAPI.getState();
+        if (!st) return;
+        if (st.x > st.workW - st.w - 20 || st.x < 20) dir *= -1;
+        window.petAPI.moveBy(dir * 2.2, 0);
+      } else {
+        const maxX = window.innerWidth - pet.offsetWidth;
+        pos.x += dir * 2.2;
+        if (pos.x > maxX - 20 || pos.x < 20) dir *= -1;
+        applyPos();
+      }
+    }, 30);
+    setTimeout(() => { if (walking) stopWalk(); }, 9000);
+  }
+
+  function stopWalk() {
+    if (!walking) return;
+    walking = false;
+    clearInterval(walkTimer);
+    pet.classList.remove('walking');
+    if (state === '散步中') state = '待机中';
+    if (!sleeping) setAction('idle');
+    updateStatus();
+  }
+
+  function doSleep() {
+    stopWalk();
+    sleeping = true;
+    pet.classList.add('sleepy');
+    setAction('sleep');
+    state = '休息中';
+    updateStatus();
+    say(pick(lines.sleep), 3200);
+    changeMood(5);
+    chirp(420, .2, 'sine', .04);
+    clearInterval(fxLoop);
+    fxLoop = setInterval(() => { if (sleeping) fx('💤', 1, 8, -60); }, 1400);
+  }
+
+  function wake() {
+    sleeping = false;
+    pet.classList.remove('sleepy');
+    clearInterval(fxLoop);
+    setAction('idle');
+    state = '待机中';
+    updateStatus();
+    say('醒啦！精神满满～ ☀️');
+    chirp(880, .12, 'sine', .06);
+  }
+  let fxLoop = null;
+
+  function doDance() {
+    stopWalk();
+    if (sleeping) wake();
+    say(pick(lines.dance));
+    fx('🎉', 6, 42, -100);
+    fx('⭐', 5, 36, -90);
+    setAction('happy', 1600);
+    anim('spin', 820);
+    changeMood(10);
+    chirp(700, .09, 'triangle', .06);
+    setTimeout(() => chirp(900, .09, 'triangle', .06), 100);
+    setTimeout(() => chirp(1100, .12, 'triangle', .06), 200);
+  }
+
+  function doReset() {
+    stopWalk();
+    if (IS_NATIVE) {
+      window.petAPI.resetCorner();
+    } else {
+      pos = { x: window.innerWidth * .5 - pet.offsetWidth / 2, y: window.innerHeight - pet.offsetHeight - 60 };
+      vy = 0;
+      applyPos();
+    }
+    say('回到原位啦 📍');
+    chirp(620, .1, 'sine', .05);
+  }
+
+  function doHide() {
+    pet.style.opacity = '0';
+    pet.style.pointerEvents = 'none';
+    setTimeout(() => {
+      pet.style.opacity = '1';
+      pet.style.pointerEvents = 'auto';
+      say('我又回来啦～ 👻');
+    }, 3200);
+  }
+
+  // ---------- 拖拽 + 重力 ----------
+  pet.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    pet.setPointerCapture(e.pointerId);
+    if (IS_NATIVE) {
+      // 用屏幕绝对坐标，记下鼠标相对窗口左上角的抓取偏移。
+      // 窗口移动不会改变 e.screenX/Y，因此不会像 clientX 那样形成反馈抖动。
+      const [wx, wy] = window.petAPI.getPosSync();
+      const useScreen = Number.isFinite(e.screenX) && Number.isFinite(e.screenY);
+      drag = {
+        native: true,
+        useScreen,
+        sx: e.clientX, sy: e.clientY,
+        px: pos.x, py: pos.y,
+        grabX: e.screenX - wx, grabY: e.screenY - wy,
+        lastX: e.clientX, lastY: e.clientY,
+        moved: 0
+      };
+    } else {
+      drag = { sx: e.clientX, sy: e.clientY, px: pos.x, py: pos.y, moved: 0 };
+    }
+    pet.classList.add('dragging');
+    stopWalk();
+    if (fallRAF) cancelAnimationFrame(fallRAF);
+    vy = 0;
+  });
+
+  pet.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (drag.native) {
+      // 屏幕坐标优先：直接定位到「鼠标屏幕位置 − 抓取偏移」，绝对定位无累积误差
+      if (drag.useScreen && Number.isFinite(e.screenX) && Number.isFinite(e.screenY)) {
+        window.petAPI.setPosition(Math.round(e.screenX - drag.grabX), Math.round(e.screenY - drag.grabY));
+      } else {
+        // 回退：相对增量（clientX 在窗口移动后会变化，故用 last 记录增量）
+        const mx = e.clientX - drag.lastX;
+        const my = e.clientY - drag.lastY;
+        drag.lastX = e.clientX; drag.lastY = e.clientY;
+        window.petAPI.moveBy(mx, my);
+      }
+      drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy));
+    } else {
+      const dx = e.clientX - drag.sx;
+      const dy = e.clientY - drag.sy;
+      drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+      pos.x = drag.px + dx;
+      pos.y = drag.py + dy;
+      applyPos();
+    }
+  });
+
+  pet.addEventListener('pointerup', (e) => {
+    if (!drag) return;
+    pet.classList.remove('dragging');
+    const moved = drag.moved;
+    drag = null;
+    if (moved < 8) {
+      // 视为点击
+      if (sleeping) { wake(); return; }
+      say(pick(lines.click));
+      setAction('wave', 1600);
+      anim('happy', 600);
+      changeMood(2);
+      chirp(720, .1, 'sine', .06);
+      if (Math.random() > .6) fx('✨', 3, 24, -60);
+    } else {
+      startFall();
+    }
+  });
+  pet.addEventListener('pointercancel', () => { drag = null; pet.classList.remove('dragging'); });
+
+  pet.addEventListener('dblclick', (e) => { e.preventDefault(); doDance(); });
+
+  function startFall() {
+    if (fallRAF) cancelAnimationFrame(fallRAF);
+    if (IS_NATIVE) return; // 原生模式松手即停，由系统管理窗口位置
+    const floor = window.innerHeight - pet.offsetHeight - 52;
+    function step() {
+      if (drag) return;
+      if (pos.y < floor) {
+        vy += 1.1;
+        pos.y = Math.min(pos.y + vy, floor);
+        if (pos.y >= floor) {
+          if (vy > 4) { vy = -vy * .28; } else vy = 0;
+        }
+        pos.x = Math.max(0, Math.min(pos.x, window.innerWidth - pet.offsetWidth));
+        applyPos();
+        fallRAF = requestAnimationFrame(step);
+      } else {
+        vy = 0; fallRAF = null;
+      }
+    }
+    fallRAF = requestAnimationFrame(step);
+  }
+
+  // ---------- 右键菜单 ----------
+  pet.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    ctxMenu.classList.add('show');
+    // 先显示再按实际高度定位，避免菜单项增多后被窗口边缘裁切
+    const mw = ctxMenu.offsetWidth, mh = ctxMenu.offsetHeight;
+    ctxMenu.style.left = Math.max(8, Math.min(e.clientX, window.innerWidth - mw - 8)) + 'px';
+    ctxMenu.style.top = Math.max(8, Math.min(e.clientY, window.innerHeight - mh - 8)) + 'px';
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!ctxMenu.contains(e.target)) ctxMenu.classList.remove('show');
+  });
+  ctxMenu.addEventListener('click', (e) => {
+    const item = e.target.closest('.ctx-item');
+    if (!item) return;
+    ctxMenu.classList.remove('show');
+    const act = item.dataset.act;
+    if (act === 'wave') {
+      if (sleeping) wake();
+      setAction('wave', 2200);
+      say('嗨～你好呀！👋');
+      chirp(720, .1, 'sine', .06);
+    }
+    else if (act === 'pet') doPet();
+    else if (act === 'feed') doFeed();
+    else if (act === 'walk') doWalk();
+    else if (act === 'sleep') doSleep();
+    else if (act === 'dance') doDance();
+    else if (act === 'reset') doReset();
+    else if (act === 'hide') doHide();
+    else if (act === 'toTray' && IS_NATIVE) window.petAPI.hide();
+    else if (act === 'quit' && IS_NATIVE) window.petAPI.quit();
+  });
+
+  // ---------- 底部按钮 ----------
+  document.getElementById('btnPet').onclick = doPet;
+  document.getElementById('btnFeed').onclick = doFeed;
+  document.getElementById('btnWalk').onclick = doWalk;
+  document.getElementById('btnSleep').onclick = doSleep;
+
+  sizeRange.oninput = () => {
+    applySize();
+    pos.y = Math.min(pos.y, window.innerHeight - pet.offsetHeight - 52);
+    applyPos();
+  };
+
+  const btnSound = document.getElementById('btnSound');
+  btnSound.onclick = () => {
+    soundOn = !soundOn;
+    btnSound.textContent = soundOn ? '🔊' : '🔇';
+    btnSound.classList.toggle('active', !soundOn);
+    if (soundOn) chirp(800, .1, 'sine', .05);
+  };
+
+  const btnDesktop = document.getElementById('btnDesktop');
+  btnDesktop.onclick = () => {
+    const on = !document.body.classList.contains('desktop-mode');
+    document.body.classList.toggle('desktop-mode', on);
+    btnDesktop.classList.toggle('active', on);
+    btnDesktop.textContent = on ? '退出桌面' : '桌面模式';
+    if (on) {
+      document.getElementById('desktopHint').classList.add('show');
+      setTimeout(() => document.getElementById('desktopHint').classList.remove('show'), 5200);
+      say('桌面模式启动！✨', 3500);
+      // 悬浮小图标用于退出
+      createExitFab();
+    } else {
+      removeExitFab();
+      say('回到陪伴模式～');
+      pos.y = Math.min(pos.y, window.innerHeight - pet.offsetHeight - 52);
+      applyPos();
+    }
+  };
+
+  let exitFab = null;
+  function createExitFab() {
+    removeExitFab();
+    exitFab = document.createElement('button');
+    exitFab.textContent = '✿';
+    exitFab.title = '退出桌面模式';
+    exitFab.style.cssText = `position:fixed;right:18px;bottom:18px;z-index:400;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.7);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(95,90,135,.18);font-size:19px;cursor:pointer;color:#3b3a55`;
+    exitFab.onclick = () => btnDesktop.click();
+    document.body.appendChild(exitFab);
+  }
+  function removeExitFab() { if (exitFab) { exitFab.remove(); exitFab = null; } }
+
+  // ---------- 眨眼循环 ----------
+  function scheduleBlink() {
+    clearTimeout(blinkTimer);
+    blinkTimer = setTimeout(() => {
+      if (!sleeping) {
+        pet.classList.add('blink');
+        setTimeout(() => pet.classList.remove('blink'), 180);
+      }
+      scheduleBlink();
+    }, 2800 + Math.random() * 4200);
+  }
+  scheduleBlink();
+
+  // ---------- 时钟 ----------
+  function tickClock() {
+    const d = new Date();
+    clock.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  tickClock();
+  setInterval(tickClock, 20000);
+
+  // ---------- 初始化 ----------
+  applySize();
+  applyPos();
+  updateStatus();
+  setTimeout(() => {
+    setAction('wave', 3600);
+    say(pick(lines.greet), 3600);
+  }, 900);
+  window.addEventListener('resize', () => {
+    pos.x = Math.max(0, Math.min(pos.x, window.innerWidth - pet.offsetWidth));
+    pos.y = Math.max(0, Math.min(pos.y, window.innerHeight - pet.offsetHeight - 52));
+    applyPos();
+  });
+})();
+</script>
+</body>
+</html>
