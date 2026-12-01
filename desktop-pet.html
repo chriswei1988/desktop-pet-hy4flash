@@ -230,8 +230,7 @@
     border-radius: 14px;
     box-shadow: 0 14px 40px rgba(95,90,135,.2);
     padding: 7px;
-    max-height: calc(100vh - 24px);
-    overflow-y: auto;
+    overflow: visible;
     backdrop-filter: blur(14px);
     opacity: 0; transform: scale(.94); pointer-events: none;
     transition: opacity .16s, transform .16s;
@@ -246,6 +245,163 @@
   .ctx-item:hover { background: var(--accent-soft); }
   .ctx-item .ico { font-size: 16px; width: 20px; text-align: center; }
   .ctx-sep { height: 1px; background: rgba(105,100,150,.12); margin: 6px 4px; }
+
+  /* 陪我玩子菜单：统一风格的圆角对话框，fixed 定位避免被窗口边缘裁切 */
+  .ctx-submenu-toggle { position: relative; }
+  .ctx-arrow { margin-left: auto; color: var(--muted); font-size: 15px; line-height: 1; }
+  .ctx-submenu {
+    position: fixed; z-index: 220;
+    left: 0; top: 0;
+    min-width: 168px;
+    background: rgba(255,255,255,.97);
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 16px;
+    box-shadow: 0 16px 44px rgba(95,90,135,.24);
+    padding: 7px;
+    backdrop-filter: blur(14px);
+    opacity: 0; transform: translateY(4px) scale(.98); pointer-events: none;
+    transition: opacity .15s, transform .15s;
+  }
+  .ctx-submenu.show {
+    opacity: 1; transform: translateY(0) scale(1); pointer-events: auto;
+  }
+  .ctx-submenu-toggle.open { background: var(--accent-soft); }
+  .ctx-submenu-toggle.open .ctx-arrow { transform: rotate(90deg); }
+
+  /* ---------- 对话面板 ---------- */
+  .chat-panel {
+    position: fixed; z-index: 210; left: 50%; bottom: 128px;
+    transform: translateX(-50%) translateY(8px);
+    width: calc(100% - 24px); max-width: 300px;
+    background: rgba(255,255,255,.97);
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 16px; padding: 10px;
+    box-shadow: 0 16px 44px rgba(95,90,135,.24);
+    backdrop-filter: blur(14px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .16s, transform .16s;
+  }
+  .chat-panel.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .chat-panel h4 { margin: 0 0 7px; font-size: 13px; color: var(--text); }
+  .chat-panel textarea {
+    width: 100%; height: 66px; resize: none;
+    border: 1px solid rgba(140,135,180,.25); border-radius: 10px;
+    padding: 7px 8px; font-size: 12.5px; line-height: 1.45;
+    font-family: inherit; color: var(--text); outline: none;
+    background: rgba(255,255,255,.92);
+  }
+  .chat-panel textarea:focus { border-color: var(--accent); }
+  .chat-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 7px; }
+  .chat-actions button {
+    border: 0; border-radius: 9px; padding: 6px 11px;
+    font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  .chat-send { background: var(--accent-deep); color: #fff; }
+  .chat-cancel { background: var(--accent-soft); color: var(--text); }
+  .chat-hint { margin-top: 6px; font-size: 11px; color: var(--muted); }
+
+  /* ---------- 每日任务面板 ---------- */
+  .task-panel {
+    position: fixed; z-index: 212; left: 50%; bottom: 122px;
+    transform: translateX(-50%) translateY(8px);
+    width: calc(100% - 24px); max-width: 300px;
+    max-height: calc(100% - 150px);
+    display: flex; flex-direction: column;
+    background: rgba(255,255,255,.97);
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 16px; padding: 10px;
+    box-shadow: 0 16px 44px rgba(95,90,135,.24);
+    backdrop-filter: blur(14px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .16s, transform .16s;
+  }
+  .task-panel.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .task-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .task-head h4 { margin: 0; font-size: 13px; color: var(--text); }
+  .task-date { font-size: 10.5px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .task-x {
+    border: 0; background: var(--accent-soft); color: var(--muted);
+    width: 22px; height: 22px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; line-height: 1;
+  }
+  .task-current {
+    margin: 8px 0 6px; padding: 9px 10px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent-soft), rgba(138,217,238,.16));
+    border: 1px solid rgba(123,111,224,.18);
+  }
+  .task-current-label { font-size: 10.5px; color: var(--accent-deep); font-weight: 600; }
+  .task-current-text { font-size: 13px; color: var(--text); margin: 4px 0 7px; line-height: 1.4; word-break: break-all; }
+  .task-done-btn {
+    border: 0; border-radius: 9px; padding: 6px 11px;
+    background: var(--accent-deep); color: #fff;
+    font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  .task-done-btn:disabled { background: rgba(140,135,180,.2); color: var(--muted); cursor: default; }
+  .task-result {
+    margin-top: 7px; padding: 6px 8px; border-radius: 8px;
+    background: rgba(138,217,238,.16); border: 1px solid rgba(74,154,176,.2);
+    font-size: 11px; color: #3f7f92; line-height: 1.45; word-break: break-all;
+    max-height: 76px; overflow-y: auto; white-space: pre-wrap;
+  }
+  .task-result[hidden] { display: none; }
+  .task-list {
+    flex: 1; min-height: 30px; max-height: 168px; overflow-y: auto;
+    margin: 2px 0 6px; padding-right: 2px;
+  }
+  .task-list::-webkit-scrollbar { width: 5px; }
+  .task-list::-webkit-scrollbar-thumb { background: rgba(140,135,180,.3); border-radius: 4px; }
+  .task-row {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 4px; border-bottom: 1px solid rgba(105,100,150,.08);
+    font-size: 12px; color: var(--text);
+  }
+  .task-row:last-child { border-bottom: 0; }
+  .task-row.done { opacity: .5; }
+  .task-row.done .task-row-text { text-decoration: line-through; }
+  .owner-tag { flex: 0 0 auto; font-size: 13px; }
+  .task-row-text { flex: 1; line-height: 1.35; word-break: break-all; }
+  .task-row-result {
+    display: block; font-size: 10px; color: var(--accent-deep); opacity: .85;
+    text-decoration: none; margin-top: 1px;
+  }
+  .task-dispatch {
+    flex: 0 0 auto; border: 0; border-radius: 6px; padding: 2px 5px;
+    font-size: 10px; cursor: pointer; font-family: inherit;
+    background: var(--accent-deep); color: #fff; white-space: nowrap;
+  }
+  .task-dispatch.done {
+    background: rgba(138,217,238,.22); color: #4a9ab0; cursor: default;
+  }
+  .task-dispatch.running {
+    background: rgba(123,111,224,.2); color: var(--accent-deep); cursor: default;
+  }
+  .task-del {
+    flex: 0 0 auto; border: 0; background: transparent; color: var(--muted);
+    cursor: pointer; font-size: 15px; line-height: 1; padding: 0 2px;
+  }
+  .task-empty { font-size: 11.5px; color: var(--muted); padding: 8px 2px; text-align: center; }
+  .task-compose { border-top: 1px solid rgba(105,100,150,.1); padding-top: 7px; }
+  .task-compose input {
+    width: 100%; border: 1px solid rgba(140,135,180,.25); border-radius: 10px;
+    padding: 7px 8px; font-size: 12.5px; font-family: inherit;
+    color: var(--text); outline: none; background: rgba(255,255,255,.92);
+  }
+  .task-compose input:focus { border-color: var(--accent); }
+  .task-compose-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; }
+  .task-owner-tabs { display: flex; gap: 4px; }
+  .task-owner-tabs button {
+    border: 0; border-radius: 8px; padding: 5px 8px;
+    font-size: 11px; cursor: pointer; font-family: inherit;
+    background: var(--accent-soft); color: var(--muted);
+  }
+  .task-owner-tabs button.active { background: var(--accent-deep); color: #fff; }
+  .task-add {
+    border: 0; border-radius: 9px; padding: 6px 11px;
+    background: var(--accent-deep); color: #fff;
+    font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  .task-hint { margin-top: 6px; font-size: 10.5px; color: var(--muted); line-height: 1.4; }
 
   /* ---------- 底部控制台 ---------- */
   .dock {
@@ -402,18 +558,61 @@
 </div>
 
 <div class="context-menu" id="ctxMenu">
-  <div class="ctx-item" data-act="wave"><span class="ico">👋</span>挥手打招呼</div>
-  <div class="ctx-item" data-act="pet"><span class="ico">🫶</span>摸摸头</div>
-  <div class="ctx-item" data-act="feed"><span class="ico">🍪</span>投喂饼干</div>
-  <div class="ctx-item" data-act="walk"><span class="ico">🚶</span>去散步</div>
-  <div class="ctx-item" data-act="sleep"><span class="ico">💤</span>休息一下</div>
+  <div class="ctx-item" data-act="chat"><span class="ico">💬</span>对话</div>
+  <div class="ctx-item" data-act="daily"><span class="ico">📅</span>每日任务</div>
   <div class="ctx-sep"></div>
-  <div class="ctx-item" data-act="dance"><span class="ico">🎉</span>转圈圈</div>
+  <div class="ctx-item ctx-submenu-toggle" id="playToggle">
+    <span class="ico">🎮</span><span>陪我玩</span><span class="ctx-arrow">›</span>
+  </div>
+  <div class="ctx-sep"></div>
   <div class="ctx-item" data-act="reset"><span class="ico">📍</span>回到原位</div>
   <div class="ctx-sep"></div>
-  <div class="ctx-item" data-act="hide"><span class="ico">👻</span>暂时隐藏</div>
   <div class="ctx-item native-only" data-act="toTray"><span class="ico">📥</span>收进托盘</div>
   <div class="ctx-item native-only" data-act="quit"><span class="ico">❌</span>退出桌宠</div>
+</div>
+
+<div class="ctx-submenu" id="playSubmenu">
+  <div class="ctx-item" data-act="pet"><span class="ico">🫶</span>摸摸头</div>
+  <div class="ctx-item" data-act="walk"><span class="ico">🚶</span>去散步</div>
+  <div class="ctx-item" data-act="dance"><span class="ico">🎉</span>转圈圈</div>
+  <div class="ctx-item" data-act="feed"><span class="ico">🍪</span>投喂饼干</div>
+  <div class="ctx-item" data-act="sleep"><span class="ico">💤</span>休息一下</div>
+  <div class="ctx-item" data-act="wave"><span class="ico">👋</span>挥手打招呼</div>
+</div>
+
+<div class="chat-panel" id="chatPanel">
+  <h4>对 WorkBuddy 说…</h4>
+  <textarea id="chatInput" placeholder="写下一件想让 WorkBuddy 做的事"></textarea>
+  <div class="chat-actions">
+    <button class="chat-cancel" id="chatCancel">取消</button>
+    <button class="chat-send" id="chatSend">发送给 WorkBuddy</button>
+  </div>
+  <div class="chat-hint">回车发送 · Esc 关闭 · 立即交给 WorkBuddy 执行</div>
+</div>
+
+<div class="task-panel" id="taskPanel">
+  <div class="task-head">
+    <h4>📅 每日任务<span class="task-date" id="taskDate"></span></h4>
+    <button class="task-x" id="taskClose" title="关闭">✕</button>
+  </div>
+  <div class="task-current" id="taskCurrent">
+    <div class="task-current-label" id="taskCurrentLabel">当前任务</div>
+    <div class="task-current-text" id="taskCurrentText">还没有任务，在下面记一件吧～</div>
+    <button class="task-done-btn" id="taskDone" disabled>✅ 已完成</button>
+    <div class="task-result" id="taskResult" hidden></div>
+  </div>
+  <div class="task-list" id="taskList"></div>
+  <div class="task-compose">
+    <input id="taskInput" type="text" maxlength="300" placeholder="记一件事：我 / WorkBuddy 要做…" />
+    <div class="task-compose-row">
+      <div class="task-owner-tabs" id="taskOwnerTabs">
+        <button type="button" data-owner="me" class="active">🙋 我</button>
+        <button type="button" data-owner="workbuddy">🤖 WorkBuddy</button>
+      </div>
+      <button type="button" class="task-add" id="taskAdd">＋ 记下</button>
+    </div>
+    <div class="task-hint" id="taskHint">WorkBuddy 任务点「现在去做」自动执行 · 我 的任务点「已完成」· 每天分开记录</div>
+  </div>
 </div>
 
 <div class="desktop-hint" id="desktopHint">
@@ -450,7 +649,46 @@
   const moodBar = document.getElementById('moodBar');
   const sizeRange = document.getElementById('sizeRange');
   const clock = document.getElementById('clock');
+  const chatPanel = document.getElementById('chatPanel');
+  const chatInput = document.getElementById('chatInput');
+  const taskPanel = document.getElementById('taskPanel');
+  const taskInput = document.getElementById('taskInput');
+  const taskList = document.getElementById('taskList');
+  const taskDateEl = document.getElementById('taskDate');
+  const taskCurrentLabel = document.getElementById('taskCurrentLabel');
+  const taskCurrentText = document.getElementById('taskCurrentText');
+  const taskDoneBtn = document.getElementById('taskDone');
+  const taskResultEl = document.getElementById('taskResult');
   const spriteImg = pet.querySelector('.sprite-wrap img');
+
+  if (IS_NATIVE && window.petAPI.onEnqueueResult) {
+    window.petAPI.onEnqueueResult((res) => {
+      if (res && res.ok) {
+        const src = res.item && res.item.source;
+        say(src === 'daily-task' ? 'WorkBuddy 已接单 🤖' : '已加入 WorkBuddy 任务队列 ✅');
+        changeMood(3);
+      } else {
+        say('队列写入失败，稍后再试…');
+      }
+    });
+  }
+
+  // 点击即触发的结果：直连成功=已交给 WorkBuddy；降级=已排队
+  if (IS_NATIVE && window.petAPI.onTriggerResult) {
+    window.petAPI.onTriggerResult((res) => {
+      if (res && res.ok) {
+        if (res.mode === 'direct') {
+          say('WorkBuddy 已接单，马上就去做 🚀');
+          changeMood(4);
+        } else {
+          say('WorkBuddy 暂离线，已排队稍后执行 ⏳');
+          changeMood(2);
+        }
+      } else {
+        say('派发失败，稍后再试…');
+      }
+    });
+  }
 
   // ---------- 动作图集 ----------
   const SPRITES = {
@@ -486,7 +724,6 @@
   let soundOn = true;
   let walking = false;
   let sleeping = false;
-  let hidden = false;
   let walkTimer = null;
   let bubbleTimer = null;
   let blinkTimer = null;
@@ -591,6 +828,318 @@
     bubble.textContent = text;
     bubble.classList.add('show');
     bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
+  }
+
+  // ---------- 对话 → 本地任务队列 ----------
+  function openChat() {
+    chatPanel.classList.add('show');
+    setTimeout(() => chatInput.focus(), 80);
+  }
+  function closeChat() {
+    chatPanel.classList.remove('show');
+    chatInput.value = '';
+  }
+  function sendChat() {
+    const text = chatInput.value.trim().slice(0, 2000);
+    if (!text) { say('先写点什么嘛～'); return; }
+    if (IS_NATIVE && window.petAPI.triggerWorkBuddy) {
+      window.petAPI.triggerWorkBuddy(text, { source: 'chat', action: 'run-now' });
+    } else {
+      try {
+        const q = JSON.parse(localStorage.getItem('petTaskQueue') || '[]');
+        q.push({ id: Date.now().toString(36), createdAt: new Date().toISOString(), text, status: 'pending' });
+        localStorage.setItem('petTaskQueue', JSON.stringify(q));
+        say('已加入本地任务队列 ✅');
+        changeMood(3);
+      } catch (e) { say('队列写入失败，稍后再试…'); }
+    }
+    closeChat();
+  }
+
+  // ---------- 每日任务 ----------
+  // 数据：数组，每项 { id, text, owner:'me'|'workbuddy', done, date:'YYYY-MM-DD', createdAt,
+  //   status:'idle'|'running'|'done', model, result, resultAt, dispatched }
+  // status：idle 待执行 / running 已派发给 WorkBuddy 执行中 / done 完成
+  // result：WorkBuddy 用指定模型执行后回写的结果文本；自动化写回后桌宠轮询检测到即自动完成
+  let dailyTasks = [];
+  let taskOwner = 'me';
+  const TASK_MODEL = 'hy4-flash'; // WorkBuddy 执行任务使用的模型
+
+  // 派发 WorkBuddy 归属任务：点击即直连当前 WorkBuddy 会话执行（无定时器）
+  // 网关不可达时由主进程自动降级写入本地队列兜底
+  function dispatchToWorkBuddy(text, taskId) {
+    const meta = {
+      source: 'daily-task',
+      action: 'run-now',
+      model: TASK_MODEL,
+      taskId
+    };
+    if (IS_NATIVE && window.petAPI.triggerWorkBuddy) {
+      window.petAPI.triggerWorkBuddy(text, meta);
+      return true;
+    }
+    try {
+      const q = JSON.parse(localStorage.getItem('petTaskQueue') || '[]');
+      q.push({
+        id: taskId,
+        createdAt: new Date().toISOString(),
+        text,
+        status: 'pending',
+        source: meta.source,
+        action: meta.action,
+        model: meta.model,
+        taskId
+      });
+      localStorage.setItem('petTaskQueue', JSON.stringify(q));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function todayKey() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  function loadDailyTasks(cb) {
+    const done = (arr) => {
+      dailyTasks = Array.isArray(arr) ? arr : [];
+      if (cb) cb();
+    };
+    if (IS_NATIVE && window.petAPI.loadDailyTasks) {
+      try {
+        Promise.resolve(window.petAPI.loadDailyTasks()).then(done).catch(() => done([]));
+      } catch (e) { done([]); }
+    } else {
+      try { done(JSON.parse(localStorage.getItem('petDailyTasks') || '[]')); }
+      catch (e) { done([]); }
+    }
+  }
+
+  function saveDailyTasks() {
+    if (IS_NATIVE && window.petAPI.saveDailyTasks) {
+      try { window.petAPI.saveDailyTasks(dailyTasks); } catch (e) { say('保存失败，稍后再试…'); }
+    } else {
+      try { localStorage.setItem('petDailyTasks', JSON.stringify(dailyTasks)); }
+      catch (e) { say('保存失败，稍后再试…'); }
+    }
+  }
+
+  function renderTasks() {
+    const today = todayKey();
+    taskDateEl.textContent = ' · ' + today;
+    const todays = dailyTasks.filter((t) => t.date === today);
+    const current = todays.find((t) => !t.done);
+    // 主按钮文案：WorkBuddy 任务=现在去做 / 执行中；我 的任务=已完成
+    taskResultEl.hidden = true;
+    taskResultEl.textContent = '';
+    if (current) {
+      const isWb = current.owner === 'workbuddy';
+      const running = !!current.status && current.status === 'running';
+      taskCurrentLabel.textContent = '当前任务 · ' + (isWb ? '🤖 WorkBuddy' : '🙋 我');
+      taskCurrentText.textContent = current.text;
+      taskDoneBtn.disabled = running;
+      taskDoneBtn.textContent = isWb
+        ? (running ? '⏳ WorkBuddy 执行中…' : '🚀 现在去做')
+        : '✅ 已完成';
+      if (running) {
+        taskResultEl.hidden = false;
+        taskResultEl.textContent = '已交给 WorkBuddy，用 ' + (current.model || TASK_MODEL) + ' 执行中，出结果后自动完成…';
+      }
+    } else {
+      taskCurrentLabel.textContent = todays.length ? '今日任务全部完成 🎉' : '当前任务';
+      taskCurrentText.textContent = todays.length ? '做得好，今天可以休息啦～' : '还没有任务，在下面记一件吧～';
+      taskDoneBtn.disabled = true;
+      taskDoneBtn.textContent = '✅ 已完成';
+    }
+    taskList.innerHTML = '';
+    if (!todays.length) {
+      const empty = document.createElement('div');
+      empty.className = 'task-empty';
+      empty.textContent = '今天还没有记录任务';
+      taskList.appendChild(empty);
+      return;
+    }
+    todays.forEach((t) => {
+      const row = document.createElement('div');
+      row.className = 'task-row' + (t.done ? ' done' : '');
+      const tag = document.createElement('span');
+      tag.className = 'owner-tag';
+      tag.textContent = t.owner === 'workbuddy' ? '🤖' : '🙋';
+      const text = document.createElement('span');
+      text.className = 'task-row-text';
+      text.textContent = t.text;
+      if (t.result) {
+        row.title = (t.model ? '[' + t.model + '] ' : '') + t.result;
+        const res = document.createElement('span');
+        res.className = 'task-row-result';
+        res.textContent = '↳ ' + t.result.slice(0, 40);
+        text.appendChild(res);
+      }
+      if (t.owner === 'workbuddy') {
+        const flag = document.createElement('button');
+        flag.type = 'button';
+        if (t.done || t.status === 'done') {
+          flag.className = 'task-dispatch done';
+          flag.textContent = '已完成';
+          flag.title = t.result ? 'WorkBuddy 已用 ' + (t.model || TASK_MODEL) + ' 完成' : '已完成';
+          flag.disabled = true;
+        } else if (t.status === 'running') {
+          flag.className = 'task-dispatch running';
+          flag.textContent = '执行中';
+          flag.title = 'WorkBuddy 正在用 ' + (t.model || TASK_MODEL) + ' 执行';
+          flag.disabled = true;
+        } else {
+          flag.className = 'task-dispatch';
+          flag.textContent = '去做';
+          flag.title = '让 WorkBuddy 新建任务并用 ' + TASK_MODEL + ' 执行';
+          flag.addEventListener('click', () => runWorkBuddyTask(t));
+        }
+        row.appendChild(flag);
+      }
+      const del = document.createElement('button');
+      del.className = 'task-del';
+      del.type = 'button';
+      del.title = '删除任务';
+      del.textContent = '×';
+      del.addEventListener('click', () => {
+        dailyTasks = dailyTasks.filter((x) => x.id !== t.id);
+        saveDailyTasks();
+        renderTasks();
+      });
+      row.appendChild(tag);
+      row.appendChild(text);
+      row.appendChild(del);
+      taskList.appendChild(row);
+    });
+  }
+
+  function openTasks() {
+    closeChat();
+    taskPanel.classList.add('show');
+    loadDailyTasks(() => { renderTasks(); resumeResultPollingIfNeeded(); });
+    setTimeout(() => taskInput.focus(), 80);
+  }
+
+  function closeTasks() {
+    taskPanel.classList.remove('show');
+    taskInput.value = '';
+    stopResultPolling();
+  }
+
+  function addTask() {
+    const text = taskInput.value.trim().slice(0, 300);
+    if (!text) { say('先写点要做的事嘛～'); return; }
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const isWb = taskOwner === 'workbuddy';
+    dailyTasks.push({
+      id,
+      text,
+      owner: taskOwner,
+      done: false,
+      date: todayKey(),
+      createdAt: new Date().toISOString(),
+      status: isWb ? 'idle' : undefined,
+      model: isWb ? TASK_MODEL : undefined
+    });
+    saveDailyTasks();
+    taskInput.value = '';
+    renderTasks();
+    say(isWb ? '记下啦，点「现在去做」交给 WorkBuddy 🤖' : '记下啦 📅');
+    changeMood(2);
+  }
+
+  // 让 WorkBuddy 新建任务并用指定模型执行：写队列 + 本地标记 running，等结果回写后自动完成
+  function runWorkBuddyTask(t) {
+    if (t.status === 'running') return;
+    const ok = dispatchToWorkBuddy(t.text, t.id);
+    if (ok) {
+      t.status = 'running';
+      t.model = TASK_MODEL;
+      t.dispatched = true;
+      t.runAt = new Date().toISOString();
+      delete t.result;
+      delete t.resultAt;
+      saveDailyTasks();
+      renderTasks();
+      startResultPolling();
+      say('已交给 WorkBuddy，用 ' + TASK_MODEL + ' 去做啦 🚀');
+      changeMood(3);
+    } else {
+      say('派发失败，稍后再试…');
+    }
+  }
+
+  // 主按钮分发：WorkBuddy 任务=现在去做；我 的任务=标记完成
+  function onPrimaryAction() {
+    const today = todayKey();
+    const current = dailyTasks.find((t) => t.date === today && !t.done);
+    if (!current) return;
+    if (current.owner === 'workbuddy') { runWorkBuddyTask(current); return; }
+    completeTask();
+  }
+
+  function completeTask() {
+    const today = todayKey();
+    const current = dailyTasks.find((t) => t.date === today && !t.done);
+    if (!current) return;
+    current.done = true;
+    current.status = 'done';
+    current.doneAt = new Date().toISOString();
+    saveDailyTasks();
+    renderTasks();
+    say('完成一件，真棒！🎉');
+    changeMood(5);
+    fx('🎉', 4, 34, -70);
+  }
+
+  // ---------- WorkBuddy 结果轮询：检测执行结果回写后自动完成 ----------
+  let resultTimer = null;
+  function startResultPolling() {
+    if (!IS_NATIVE || resultTimer) return;
+    resultTimer = setInterval(checkTaskResults, 4000);
+  }
+  function stopResultPolling() {
+    if (resultTimer) { clearInterval(resultTimer); resultTimer = null; }
+  }
+  function checkTaskResults() {
+    if (!IS_NATIVE || !window.petAPI.loadDailyTasks) return;
+    const pending = dailyTasks.filter((t) => t.status === 'running' && !t.done);
+    if (!pending.length) { stopResultPolling(); return; }
+    Promise.resolve(window.petAPI.loadDailyTasks()).then((arr) => {
+      if (!Array.isArray(arr)) return;
+      let changed = false;
+      let finished = null;
+      pending.forEach((t) => {
+        const fresh = arr.find((x) => x.id === t.id);
+        // 自动化会把 result 写回任务对象；出现非空 result 即视为完成
+        if (fresh && typeof fresh.result === 'string' && fresh.result.trim()) {
+          t.result = fresh.result;
+          t.status = 'done';
+          t.done = true;
+          t.resultAt = fresh.resultAt || new Date().toISOString();
+          t.doneAt = t.resultAt;
+          changed = true;
+          if (!finished) finished = t;
+        }
+      });
+      if (changed) {
+        saveDailyTasks();
+        renderTasks();
+        if (finished) {
+          say('WorkBuddy 用 ' + (finished.model || TASK_MODEL) + ' 做完啦 ✅');
+          changeMood(5);
+          fx('🎉', 4, 34, -70);
+        }
+        if (!dailyTasks.some((t) => t.status === 'running' && !t.done)) stopResultPolling();
+      }
+    }).catch(() => {});
+  }
+  // 打开面板时若有执行中任务，恢复轮询
+  function resumeResultPollingIfNeeded() {
+    if (dailyTasks.some((t) => t.status === 'running' && !t.done)) startResultPolling();
   }
 
   function fx(emoji, count = 5, spread = 36, dy = -80) {
@@ -732,16 +1281,6 @@
     chirp(620, .1, 'sine', .05);
   }
 
-  function doHide() {
-    pet.style.opacity = '0';
-    pet.style.pointerEvents = 'none';
-    setTimeout(() => {
-      pet.style.opacity = '1';
-      pet.style.pointerEvents = 'auto';
-      say('我又回来啦～ 👻');
-    }, 3200);
-  }
-
   // ---------- 拖拽 + 重力 ----------
   pet.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
@@ -838,22 +1377,72 @@
   }
 
   // ---------- 右键菜单 ----------
+  const playToggle = document.getElementById('playToggle');
+  const playSubmenu = document.getElementById('playSubmenu');
+  let subHoverTimer = null;
+
+  function hideSubmenu() {
+    playSubmenu.classList.remove('show');
+    if (playToggle) playToggle.classList.remove('open');
+  }
+
+  // 将独立圆角对话框子菜单钳制在窗口可视范围内，避免左侧被裁切
+  function positionSubmenu() {
+    const menuRect = ctxMenu.getBoundingClientRect();
+    const toggleRect = playToggle.getBoundingClientRect();
+    const sw = playSubmenu.offsetWidth, sh = playSubmenu.offsetHeight;
+    const pad = 8;
+    // 优先贴在菜单右侧；右侧空间不足则贴左侧；最后整体钳制进窗口
+    let left = menuRect.right - 2;
+    if (left + sw > window.innerWidth - pad) left = menuRect.left - sw + 2;
+    left = Math.max(pad, Math.min(left, window.innerWidth - sw - pad));
+    let top = toggleRect.top - 7;
+    top = Math.max(pad, Math.min(top, window.innerHeight - sh - pad));
+    playSubmenu.style.left = left + 'px';
+    playSubmenu.style.top = top + 'px';
+  }
+
+  function showSubmenu() {
+    clearTimeout(subHoverTimer);
+    positionSubmenu();
+    playSubmenu.classList.add('show');
+    if (playToggle) playToggle.classList.add('open');
+  }
+
   pet.addEventListener('contextmenu', (e) => {
     e.preventDefault();
+    ctxMenu.classList.remove('show');
+    hideSubmenu();
     ctxMenu.classList.add('show');
     // 先显示再按实际高度定位，避免菜单项增多后被窗口边缘裁切
     const mw = ctxMenu.offsetWidth, mh = ctxMenu.offsetHeight;
-    ctxMenu.style.left = Math.max(8, Math.min(e.clientX, window.innerWidth - mw - 8)) + 'px';
-    ctxMenu.style.top = Math.max(8, Math.min(e.clientY, window.innerHeight - mh - 8)) + 'px';
+    const left = Math.max(8, Math.min(e.clientX, window.innerWidth - mw - 8));
+    const top = Math.max(8, Math.min(e.clientY, window.innerHeight - mh - 8));
+    ctxMenu.style.left = left + 'px';
+    ctxMenu.style.top = top + 'px';
   });
+
+  // 悬停或点击「陪我玩」均可展开；鼠标移到子菜单上保持显示
+  playToggle.addEventListener('mouseenter', showSubmenu);
+  playToggle.addEventListener('mouseleave', () => {
+    subHoverTimer = setTimeout(() => {
+      if (!playSubmenu.matches(':hover')) hideSubmenu();
+    }, 140);
+  });
+  playSubmenu.addEventListener('mouseenter', () => clearTimeout(subHoverTimer));
+  playSubmenu.addEventListener('mouseleave', () => {
+    subHoverTimer = setTimeout(hideSubmenu, 140);
+  });
+
   document.addEventListener('pointerdown', (e) => {
-    if (!ctxMenu.contains(e.target)) ctxMenu.classList.remove('show');
+    if (!ctxMenu.contains(e.target) && !playSubmenu.contains(e.target)) {
+      ctxMenu.classList.remove('show');
+      hideSubmenu();
+    }
   });
-  ctxMenu.addEventListener('click', (e) => {
-    const item = e.target.closest('.ctx-item');
-    if (!item) return;
-    ctxMenu.classList.remove('show');
-    const act = item.dataset.act;
+
+  // 动作分发：主菜单与子菜单共用
+  function runAction(act) {
     if (act === 'wave') {
       if (sleeping) wake();
       setAction('wave', 2200);
@@ -865,10 +1454,28 @@
     else if (act === 'walk') doWalk();
     else if (act === 'sleep') doSleep();
     else if (act === 'dance') doDance();
+    else if (act === 'chat') openChat();
+    else if (act === 'daily') openTasks();
     else if (act === 'reset') doReset();
-    else if (act === 'hide') doHide();
     else if (act === 'toTray' && IS_NATIVE) window.petAPI.hide();
     else if (act === 'quit' && IS_NATIVE) window.petAPI.quit();
+  }
+
+  function onMenuClick(e) {
+    const item = e.target.closest('.ctx-item');
+    if (!item || item.classList.contains('ctx-submenu-toggle')) return;
+    ctxMenu.classList.remove('show');
+    hideSubmenu();
+    runAction(item.dataset.act);
+  }
+  ctxMenu.addEventListener('click', onMenuClick);
+  playSubmenu.addEventListener('click', onMenuClick);
+
+  // 点击「陪我玩」切换子菜单
+  playToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (playSubmenu.classList.contains('show')) hideSubmenu();
+    else showSubmenu();
   });
 
   // ---------- 底部按钮 ----------
@@ -890,6 +1497,32 @@
     btnSound.classList.toggle('active', !soundOn);
     if (soundOn) chirp(800, .1, 'sine', .05);
   };
+
+  // 对话面板
+  document.getElementById('chatSend').onclick = sendChat;
+  document.getElementById('chatCancel').onclick = closeChat;
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+    if (e.key === 'Escape') { e.preventDefault(); closeChat(); }
+  });
+
+  // 每日任务面板
+  document.getElementById('taskClose').onclick = closeTasks;
+  document.getElementById('taskAdd').onclick = addTask;
+  taskDoneBtn.onclick = onPrimaryAction;
+  taskInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addTask(); }
+    if (e.key === 'Escape') { e.preventDefault(); closeTasks(); }
+  });
+  document.getElementById('taskOwnerTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-owner]');
+    if (!btn) return;
+    taskOwner = btn.dataset.owner;
+    document.querySelectorAll('#taskOwnerTabs button').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    taskInput.focus();
+  });
 
   const btnDesktop = document.getElementById('btnDesktop');
   btnDesktop.onclick = () => {

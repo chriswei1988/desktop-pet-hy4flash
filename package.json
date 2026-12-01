@@ -1,6 +1,6 @@
 {
   "name": "cat-ear-desktop-pet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A lightweight, transparent, always-on-top cat-ear desktop pet for Windows.",
   "main": "main.js",
   "scripts": {

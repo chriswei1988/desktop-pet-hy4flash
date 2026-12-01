@@ -9,5 +9,12 @@ contextBridge.exposeInMainWorld('petAPI', {
   getState: () => ipcRenderer.invoke('pet-get-state'),
   hide: () => ipcRenderer.send('pet-hide'),
   quit: () => ipcRenderer.send('pet-quit'),
+  enqueueTask: (text, meta) => ipcRenderer.send('chat-enqueue', text, meta),
+  onEnqueueResult: (cb) => ipcRenderer.on('chat-enqueue-result', (_e, result) => cb(result)),
+  triggerWorkBuddy: (text, meta) => ipcRenderer.send('wb-trigger', text, meta),
+  onTriggerResult: (cb) => ipcRenderer.on('wb-trigger-result', (_e, result) => cb(result)),
+  gatewayStatus: () => ipcRenderer.invoke('wb-gateway-status'),
+  loadDailyTasks: () => ipcRenderer.invoke('daily-tasks-load'),
+  saveDailyTasks: (tasks) => ipcRenderer.invoke('daily-tasks-save', tasks),
   isNative: true
 });

@@ -35,3 +35,8 @@ desktop.ini
 # WorkBuddy internal metadata
 .workbuddy/
 *.genie
+
+# Runtime personal data (generated locally, never committed)
+wb-gateway.json
+daily-tasks.json
+workbuddy-task-queue.jsonl
